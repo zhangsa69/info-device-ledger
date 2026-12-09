@@ -1,0 +1,41 @@
+name: build-macos
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: tauri/src-tauri
+
+      - name: Install Tauri CLI
+        run: npm install -g @tauri-apps/cli@^2
+
+      - name: Build universal app + dmg
+        working-directory: tauri
+        run: tauri build --target universal-apple-darwin --bundles app,dmg
+
+      - name: Collect artifacts
+        run: |
+          mkdir -p out
+          find tauri/src-tauri/target/universal-apple-darwin/release/bundle -name '*.dmg' -exec cp {} out/ \;
+          cp -R "tauri/src-tauri/target/universal-apple-darwin/release/bundle/macos/信息类设备管理系统.app" out/ 2>/dev/null || true
+          ls -lh out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-universal
+          path: out/
+          retention-days: 7

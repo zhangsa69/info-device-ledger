@@ -1,0 +1,24 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "信息类设备管理系统",
+  "version": "1.0.0",
+  "identifier": "com.zhangsa.deviceledger",
+  "build": {
+    "frontendDist": "../web"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app", "dmg"],
+    "icon": ["icons/icon.icns", "icons/128x128.png"],
+    "resources": ["../web"],
+    "macOS": {
+      "minimumSystemVersion": "11.0"
+    }
+  }
+}

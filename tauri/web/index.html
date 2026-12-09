@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>信息类设备管理系统</title>
+<link rel="stylesheet" href="static/style.css?v=17">
+</head>
+<body>
+<div id="login" class="login-wrap">
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <div class="brand"><span class="dot"></span>信息类设备管理系统</div>
+    <p class="sub">设备查询 · 条件统计 · 变更留痕</p>
+    <label>账号<input name="username" value="zhangsa" autocomplete="username" required></label>
+    <label>密码<input name="password" type="password" autocomplete="current-password" required></label>
+    <button type="submit" class="btn primary block">登 录</button>
+    <div class="err" id="loginErr"></div>
+  </form>
+</div>
+
+<div id="app" class="layout hidden">
+  <aside class="side">
+    <div class="logo">信息类设备<span>管理系统</span></div>
+    <nav>
+      <a href="#/query" data-page="query" class="active">设备查询与变更</a>
+      <a href="#/stats" data-page="stats">条件筛选统计</a>
+      <a href="#/logs" data-page="logs">变更日志</a>
+    </nav>
+    <div class="side-foot">
+      <div class="who" id="who"></div>
+      <button class="btn ghost sm" id="btnLogout">退出</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- 设备查询与变更 -->
+    <section id="page-query" class="page">
+      <header class="page-head">
+        <div><h1>设备查询与变更</h1><p class="muted" id="queryHint">按多个维度查询，卡片查看全部信息并直接修改</p></div>
+        <div class="actions">
+          <button class="btn" id="btnImport">导入 Excel</button>
+          <button class="btn" id="btnExportX">导出 Excel</button>
+          <button class="btn primary" id="btnAdd">+ 新建设备</button>
+        </div>
+      </header>
+
+      <div class="panel q-hero">
+        <div class="q-modes" id="qModes">
+          <button class="mode-btn" data-key="code"><b>固资编号查询</b><i>按资产编号查找设备</i></button>
+          <button class="mode-btn" data-key="sn"><b>序列号查询</b><i>主机 SN 或显示器 SN</i></button>
+          <button class="mode-btn" data-key="owner"><b>使用人查询</b><i>按使用人姓名查找</i></button>
+          <button class="mode-btn" data-key="receiver"><b>领用人查询</b><i>按领用人姓名查找</i></button>
+        </div>
+        <div class="q-input hidden" id="qInput">
+          <div class="q-input-head">
+            <b id="qTitle">查询</b>
+            <button class="link" id="qBack">← 返回全部查询方式</button>
+          </div>
+          <div class="q-input-row">
+            <input id="qValue" autocomplete="off">
+            <button class="btn primary lg" id="qGo">查 询</button>
+          </div>
+          <p class="muted" id="qTip"></p>
+        </div>
+        <div class="filter-actions"><span class="muted" id="queryCount">选择一种查询方式</span></div>
+      </div>
+
+    </section>
+
+    <!-- 条件筛选统计 -->
+    <section id="page-stats" class="page hidden">
+      <header class="page-head">
+        <div><h1>条件筛选统计</h1><p class="muted" id="statsHint"></p></div>
+        <div class="actions">
+          <button class="btn" id="btnStatsExport">导出筛选结果</button>
+        </div>
+      </header>
+
+      <div class="panel filter-panel">
+        <div class="filter-grid">
+          <label class="f"><span>设备种类</span><select id="sType"><option value="">全部</option></select></label>
+          <label class="f"><span>设备状态</span><select id="sStatus"><option value="">全部</option></select></label>
+          <label class="f"><span>领用部门</span><select id="sDept"><option value="">全部</option></select></label>
+          <label class="f"><span>所属线路</span><select id="sLine"><option value="">全部</option></select></label>
+          <label class="f"><span>所在地点</span><select id="sLoc"><option value="">全部</option></select></label>
+          <label class="f"><span>系统版本号</span><select id="sOs"><option value="">全部</option></select></label>
+          <label class="f"><span>到货日期</span><span class="range"><input type="date" id="sD1"> — <input type="date" id="sD2"></span></label>
+        </div>
+        <div class="filter-actions">
+          <span class="muted" id="statsFilterHint"></span>
+          <button class="btn" id="btnStatsReset">重置</button>
+          <button class="btn primary" id="btnStatsRun">统 计</button>
+        </div>
+      </div>
+
+      <div class="cards" id="statCards"></div>
+      <div class="grid2">
+        <div class="panel"><h3>按设备状态</h3><div class="bars" id="chartStatus"></div></div>
+        <div class="panel"><h3>按设备种类</h3><div class="bars" id="chartType"></div></div>
+        <div class="panel"><h3>按系统版本号</h3><div class="bars" id="chartOs"></div></div>
+        <div class="panel"><h3>按领用部门（Top 12）</h3><div class="bars" id="chartDept"></div></div>
+        <div class="panel"><h3>按所属线路</h3><div class="bars" id="chartLine"></div></div>
+        <div class="panel"><h3>按所在地点（Top 12）</h3><div class="bars" id="chartLoc"></div></div>
+        <div class="panel"><h3>按到货年份</h3><div class="bars" id="chartYear"></div></div>
+      </div>
+    </section>
+
+    <!-- 变更日志 -->
+    <section id="page-logs" class="page hidden">
+      <header class="page-head">
+        <div><h1>变更日志</h1><p class="muted" id="logHint">仅记录设备信息变更，含设备序列号</p></div>
+        <div class="actions"><button class="btn" id="btnLogExport">导出日志 CSV</button></div>
+      </header>
+      <div class="filters">
+        <input id="lq" placeholder="搜索固资编号 / 序列号 / 字段 / 说明…">
+        <select id="lAction"><option value="">全部操作</option></select>
+        <input type="date" id="ld1" title="开始日期">
+        <input type="date" id="ld2" title="结束日期">
+        <button class="btn" id="btnLogSearch">查询</button>
+      </div>
+      <div class="table-wrap"><table id="tblLogs"><thead><tr>
+        <th style="width:150px">时间</th><th style="width:84px">操作</th><th style="width:110px">固资编号</th>
+        <th style="width:150px">设备序列号</th><th style="width:150px">设备</th><th style="width:100px">字段</th>
+        <th>变更前</th><th>变更后</th><th>说明</th><th style="width:80px">操作人</th></tr></thead><tbody></tbody></table></div>
+      <div class="pager"><span id="logPageInfo"></span>
+        <button class="btn sm" id="lPrev">上一页</button><button class="btn sm" id="lNext">下一页</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 查询结果浮层 -->
+<div class="result-overlay hidden" id="resultOverlay">
+  <div class="result-panel">
+    <header class="result-head">
+      <div><b id="resTitle">查询结果</b><span class="muted" id="resSub"></span></div>
+      <button class="x" id="resClose">×</button>
+    </header>
+    <div class="result-body" id="resultCards"></div>
+    <footer class="result-foot">
+      <span class="muted" id="pageInfo"></span>
+      <div class="result-pager">
+        <button class="btn sm" id="prev">上一页</button>
+        <button class="btn sm" id="next">下一页</button>
+        <button class="btn sm" id="resDone">关闭</button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- 编辑弹窗 -->
+<div class="modal hidden" id="modal">
+  <div class="modal-card">
+    <header><h2 id="modalTitle">新建设备</h2><button class="x" id="modalClose">×</button></header>
+    <div class="modal-body" id="formFields"></div>
+    <footer>
+      <button class="btn" id="modalCancel">取消</button>
+      <button class="btn primary" id="modalSave">保存</button>
+    </footer>
+  </div>
+</div>
+
+<!-- 导入弹窗 -->
+<div class="modal hidden" id="importModal">
+  <div class="modal-card narrow">
+    <header><h2>导入 Excel</h2><button class="x" id="importClose">×</button></header>
+    <div class="modal-body">
+      <div class="drop">
+        <p class="big">选择台账文件（.xls / .xlsx / .csv）</p>
+        <p class="muted">表头需含「固资编号」，其余列按名称自动匹配</p>
+        <input type="file" id="fileInput" accept=".xls,.xlsx,.xlsm,.csv" hidden>
+        <button class="btn" id="btnPick">选择文件</button>
+        <p class="picked" id="pickedFile"></p>
+      </div>
+      <div class="modes">
+        <label class="mode">
+          <input type="radio" name="imode" value="add" checked>
+          <span><b>仅新增</b><i>固资编号已存在的行跳过，不改动库里记录</i></span>
+        </label>
+        <label class="mode">
+          <input type="radio" name="imode" value="overwrite">
+          <span><b>覆盖更新</b><i>固资编号已存在时，用表格里的值覆盖对应字段</i></span>
+        </label>
+      </div>
+      <p class="muted">导入结果写入变更日志，按字段记录「变更前 → 变更后」。</p>
+    </div>
+    <footer>
+      <button class="btn" id="importCancel">取消</button>
+      <button class="btn primary" id="importStart" disabled>开始导入</button>
+    </footer>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="static/app.js?v=16"></script>
+</body>
+</html>
