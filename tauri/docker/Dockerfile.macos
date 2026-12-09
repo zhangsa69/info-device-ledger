@@ -1,0 +1,12 @@
+FROM ghcr.io/crazy-max/osxcross:latest AS src
+FROM rust:1-trixie
+COPY --from=src /osxcross /osxcross
+ENV PATH="/osxcross/bin:/usr/local/cargo/bin:${PATH}"
+ENV SDKROOT=/osxcross/SDK/MacOSX26.5.sdk
+ENV MACOSX_DEPLOYMENT_TARGET=11.0
+ENV LD_LIBRARY_PATH=/osxcross/lib
+RUN rustup target add aarch64-apple-darwin x86_64-apple-darwin \
+ && printf '[target.aarch64-apple-darwin]\nlinker = "aarch64-apple-darwin25.5-clang"\n\n[target.x86_64-apple-darwin]\nlinker = "x86_64-apple-darwin25.5-clang"\n' > /usr/local/cargo/config.toml \
+ && apt-get update && apt-get install -y --no-install-recommends pkg-config libssl-dev zip unzip file clang lld \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /src
