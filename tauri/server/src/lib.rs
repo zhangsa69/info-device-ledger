@@ -5,7 +5,7 @@ use axum::{
     extract::{Multipart, Path as AxPath, Query, State},
     http::{header, HeaderMap, StatusCode},
     response::{Html, IntoResponse, Response},
-    routing::{delete, get, patch, post},
+    routing::{get, patch, post},
     Json, Router,
 };
 use chrono::{FixedOffset, Utc};
@@ -14,7 +14,6 @@ use rusqlite::{params, params_from_iter, types::Value as SqlValue, Connection};
 use serde_json::{json, Map, Value};
 use std::{
     collections::HashMap,
-    net::SocketAddr,
     path::{Path, PathBuf},
     sync::{Arc, Mutex},
     time::{SystemTime, UNIX_EPOCH},
